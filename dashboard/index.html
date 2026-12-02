@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Launch Radar v3 — comps-fitted pre-token values, cohort odds, costed farm verdicts</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<main id="app" aria-busy="true">
+  <header class="mast">
+    <div class="mast-top">
+      <div>
+        <p class="eyebrow">TOKEN LAUNCH RADAR &middot; SNAPSHOT <span id="asof"></span></p>
+        <h1>Launch Radar <span class="v3">v3</span></h1>
+        <p class="pitch">Every value fitted from the snapshot&rsquo;s own traded tokens, tested held-out
+        twice, priced by cohort launch odds — and every farm plan judged against its cost.</p>
+      </div>
+      <div class="verdict-legend" id="legend"></div>
+    </div>
+    <section class="strip" id="strip" aria-label="Integrity strip"></section>
+    <nav class="tabs" id="tabs" aria-label="Views">
+      <button data-tab="board" class="on">Board</button>
+      <button data-tab="validation">Model &amp; validation</button>
+      <button data-tab="planner">Farm planner</button>
+      <button data-tab="audit">758 audit</button>
+    </nav>
+  </header>
+
+  <section id="view-board" class="view">
+    <div class="controls">
+      <label>Search <input id="q" type="search" placeholder="name or slug"></label>
+      <label>Lane <select id="lane"><option value="all">All lanes</option></select></label>
+      <label>Category <select id="cat"><option value="all">All categories</option></select></label>
+      <label>Verdict <select id="verdict">
+        <option value="all">All verdicts</option><option value="farm">Farm</option>
+        <option value="thin">Thin</option><option value="skip">Skip</option></select></label>
+      <label class="check"><input id="watch" type="checkbox"> Watchlist only</label>
+      <label>Sort <select id="sort">
+        <option value="expected">Expected value</option><option value="fitted">Fitted value</option>
+        <option value="odds">Launch odds</option><option value="tvl">TVL</option>
+        <option value="net">Net per hour</option><option value="age">Age</option></select></label>
+      <p class="count" id="count"></p>
+    </div>
+    <div class="table-wrap">
+      <table id="board-table">
+        <thead><tr>
+          <th>#</th><th>Protocol</th><th>Lane</th><th>TVL</th><th>7d</th><th>Age</th>
+          <th>Fitted</th><th>Odds</th><th>Expected</th><th>Verdict</th><th>Net/h</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="fine">Expected value = fitted launch value &times; cohort launch odds. Implied value on
+    the board is the expected value, so rank 1 is the best expected farm. &ldquo;Records no token&rdquo;
+    means the protocol&rsquo;s record carries no token — never that it has none.</p>
+  </section>
+
+  <section id="view-validation" class="view" hidden>
+    <div class="grid2">
+      <article class="card" id="fit-card"></article>
+      <article class="card" id="ablation-card"></article>
+      <article class="card" id="odds-card"></article>
+      <article class="card" id="cats-card"></article>
+    </div>
+    <p class="fine">How to read this: the curve is fitted on the snapshot&rsquo;s own traded tokens, never
+    asserted. Leave-one-out refits the whole model without each token in turn; walk-forward fits on the
+    older half of traded tokens and tests on the newer half. A term is kept only if it survives both.
+    Growth and age slopes are fitted, then capped at &plusmn;10% — neither improves held-out error, so
+    neither may dominate a value. The placebo term (deterministic noise from the slug) is rejected.</p>
+  </section>
+
+  <section id="view-planner" class="view" hidden>
+    <p class="lede" id="planner-lede"></p>
+    <div class="table-wrap">
+      <table id="planner">
+        <thead><tr><th>#</th><th>Protocol</th><th>Deposit</th><th>Expected gross</th>
+        <th>Cost</th><th>Net</th><th>Net/h</th><th>Verdict</th></tr></thead>
+        <tbody id="planner-rows"></tbody>
+      </table>
+    </div>
+    <p class="fine" id="planner-foot"></p>
+  </section>
+
+  <section id="view-audit" class="view" hidden>
+    <div class="grid2">
+      <article class="card" id="audit-counts"></article>
+      <article class="card" id="live-card"></article>
+    </div>
+    <h2>Excluded — set aside with a reason each</h2>
+    <div class="table-wrap tall">
+      <table id="excluded">
+        <thead><tr><th>Protocol</th><th>Category</th><th>TVL</th><th>Reason</th></tr></thead>
+        <tbody id="excluded-rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <aside id="drawer" hidden aria-label="Protocol detail"></aside>
+</main>
+<script src="../data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
